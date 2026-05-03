@@ -49,14 +49,15 @@ class Trafo:
         # Insert the rotation matrix and translation vector
         affine_matrix[:3, :3] = self.rot_mat
         affine_matrix[:3, 3] = self.t_vec.flatten()
-        # We assume the input point is not in homogenous
-        pts_homogenous = np.append(pts, 1)
+        # We assume the input point is not in homogenous and it is 3xN
+        ones = np.ones((1, pts.shape[1]))
+        pts_homogenous = np.vstack([pts, ones])
         # Rh * p
-        transformed_point_homogenous = affine_matrix @ pts_homogenous
+        transformed_points_homogenous = affine_matrix @ pts_homogenous # Since it is Nx4
         # We keep the 3D coordinates
-        transformed_point = transformed_point_homogenous[:3]
+        transformed_points = transformed_points_homogenous[:3, :]
 
-        return transformed_point
+        return transformed_points # We want to return the same way we received, in 3xN
 
     def sys2sys(self, sys_src: np.ndarray, pts: np.ndarray) -> np.ndarray:
         """
@@ -77,15 +78,15 @@ class Trafo:
         M_dest_inv[:3, :3] = rot_mat_transpose
         M_dest_inv[:3, 3] = temp_matrix.flatten()
 
-        # We assume that pts is Nx3, so we must make them homogenous
-        ones = np.ones((pts.shape[0], 1))
-        pts_homogenous = np.hstack([pts, ones])
+        # We assume that pts is 3xN, so we must make them homogenous
+        ones = np.ones((1, pts.shape[1]))
+        pts_homogenous = np.vstack([pts, ones])
 
         # Compute relative transformation matrix
         M_rel = M_dest_inv @ sys_src
         
         # Apply transformation 
-        transformed_pts_homogenous = (M_rel @ pts_homogenous.T).T
+        transformed_pts_homogenous = (M_rel @ pts_homogenous)
 
         # We keep the 3D coordinates
-        return transformed_pts_homogenous[:, :3]
+        return transformed_pts_homogenous[:3, :]

@@ -4,7 +4,9 @@ ergasia_venv
 test*.py
 #pycache folder used by python
 __pycache__
-#We do not want .png and .obj in the repo and the input file .npy
+#.png and .obj in the repo and the input file .npy
 *.png
 *.obj
-data.npy
+*.npy
+#output pngs
+demo*/
