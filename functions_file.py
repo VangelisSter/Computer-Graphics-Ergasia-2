@@ -80,7 +80,9 @@ def rasterize(pts_2d: np.ndarray, plane_w: int, plane_h: int, res_w: int, res_h:
     # Return as a (2, N) array
     return np.vstack([u_pixels, v_pixels])
 
-def render_object(v_pos, v_clr, t_pos_idx, plane_h, plane_w, res_h, res_w, focal, eye, up, target) -> np.ndarray:
+def render_object(v_pos, v_clr, t_pos_idx, plane_h, plane_w,
+                   res_h, res_w, focal, eye, up, target,
+                   uvs, textImg, shading) -> np.ndarray:
     # render the specified object from the specified camera.
 
     # Coordinate Frame Transformation (View Matrix)
@@ -107,10 +109,6 @@ def render_object(v_pos, v_clr, t_pos_idx, plane_h, plane_w, res_h, res_w, focal
     vertices_2d = pts_pixel.T
     depth_values = depths.flatten()
 
-    uvs = None
-    textImg = None
-    shading = 'gouraud' # Or 'flat', depending on your requirement
-
     img = render_img(
         faces=t_pos_idx,
         vertices=vertices_2d,
@@ -121,3 +119,15 @@ def render_object(v_pos, v_clr, t_pos_idx, plane_h, plane_w, res_h, res_w, focal
         textImg=textImg
     )
     return img
+
+def bake_texture_to_vertices(v_uvs, textImg):
+    h, w, _ = textImg.shape
+    # Map UVs (0-1) to pixel indices
+    u = (v_uvs[:, 0] * (w - 1)).astype(int)
+    v = (v_uvs[:, 1] * (h - 1)).astype(int)
+    
+    # Invert V if the image is loaded top-down
+    v = (h - 1) - v 
+    
+    # Sample the colors from the image
+    return textImg[v, u] # Returns (N, 3) vertex colors
