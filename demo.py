@@ -3,9 +3,7 @@ import trimesh
 import cv2
 import matplotlib.pyplot as plt
 from multiprocessing import Pool
-from PIL import Image
-from functions_file import render_object, bake_texture_to_vertices
-from render_image import render_img
+from camera_functions import render_object
 from Trafo import Trafo
 
 
@@ -69,7 +67,6 @@ def create_video_opencv(frames: np.ndarray) -> None:
 
 
 data = np.load("data.npy", allow_pickle=True).item()
-#data_prev = np.load("hw1.npy", allow_pickle=True).item()
 mesh = trimesh.load("sphere.obj")
 
 texture_path = "loony-repeat.png"
@@ -89,13 +86,14 @@ if texture_img.shape[-1] == 4:
 eye = data['k_cam_eye'].flatten()      # Convert (3,1) to (3,)
 up = data['k_cam_up'].flatten()        # Convert (3,1) to (3,)
 target = data['k_cam_target'].flatten() # Convert (3,1) to (3,)
+radius = data['k_cam_radius']
 
-    # Physical Plane Dimensions and Focal Length
+# Physical Plane Dimensions and Focal Length
 plane_h = data['k_sensor_height']
 plane_w = data['k_sensor_width']
 focal = data['k_f']
 
-    # Resolution (as you mentioned before)
+# Resolution
 res_h = 512
 res_w = 512
 
@@ -105,40 +103,10 @@ v_pos = v_pos.T
 t_pos_idx = mesh.faces
 t_pos_idx = t_pos_idx
 uvs = data['v_uvs']
-    #texture_visuals = trimesh.visual.TextureVisuals(uv=data['v_uvs'], material=material)
-    #mesh.visual = texture_visuals
-    #mesh.visual = mesh.visual.to_color()
-    #v_clr = mesh.visual.vertex_colors[:, :3]
-    #v_clr = render_object(
-    #        v_pos=v_pos,
-    #        v_clr=None,
-    #        t_pos_idx=t_pos_idx,
-    #        plane_h=plane_h,
-    #        plane_w=plane_w,
-    #        res_h=res_h,
-    #        res_w=res_w,
-    #        focal=focal,
-    #        eye=eye,
-    #        up=up,
-    #        target=target,
-    #        uvs=uvs,
-    #        textImg=texture_img,
-    #        shading='tex'
-    #        )
-
-    #plt.imsave(f"demo1/Textured_image.png", v_clr)
-
-    #v_clr = bake_texture_to_vertices(data['v_uvs'], texture_img)
-
-    # Optional: Vertex Colors
-    # Since 'v_clr' isn't in the dict, we can create a default gray for all vertices
-    # Shape must match number of vertices: (128776, 3)
-
-
 fps = data['k_fps']
 duration = data['k_duration']
 total_frames = fps * duration
-axis_y = np.array([1, 0, 0])
+axis_y = np.array([0, 1, 0])
 center = np.array([0, 0, 0])
 trafo = Trafo()
 

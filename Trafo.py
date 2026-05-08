@@ -36,8 +36,10 @@ class Trafo:
 
         # Now R = cos(a)I + sin(a)K + (1 - cos(a))(u ⊗ u)
         # We can calculate (u ⊗ u) from np.outer(u, u)
-        rotation_matrix = (c * np.eye(3) + s * K + (1 - c) * np.outer(u, u))
-        self.rot_mat = rotation_matrix @ rotation_matrix # matrix multiplication
+        rotation_matrix = (c * np.eye(3) +
+                            s * K +
+                            (1 - c) * np.outer(u, u))
+        self.rot_mat = rotation_matrix @ self.rot_mat # matrix multiplication
 
     def xform_pnts(self, pts: np.ndarray) -> np.ndarray:
         """
@@ -53,7 +55,7 @@ class Trafo:
         ones = np.ones((1, pts.shape[1]))
         pts_homogenous = np.vstack([pts, ones])
         # Rh * p
-        transformed_points_homogenous = affine_matrix @ pts_homogenous # Since it is Nx4
+        transformed_points_homogenous = affine_matrix @ pts_homogenous # Since it is 4xN
         # We keep the 3D coordinates
         transformed_points = transformed_points_homogenous[:3, :]
 

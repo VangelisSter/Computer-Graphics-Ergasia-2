@@ -9,16 +9,16 @@ def lookat(eye: np.ndarray, up: np.ndarray, target: np.ndarray) -> tuple[np.ndar
     """
     # Compute the Forward vector (Z-axis)
     # Normalize to ensure it's a unit vector
-    z_axis = eye - target
+    z_axis = target - eye
     z_axis /= np.linalg.norm(z_axis)
 
     # Compute the Right vector (X-axis)
     # Cross product of up and z_axis
-    x_axis = np.cross(up, z_axis)
-    x_axis /= np.linalg.norm(x_axis)
+    y_axis = up - np.dot(up, z_axis) * z_axis
+    y_axis /= np.linalg.norm(y_axis)
 
     # Compute the true Up vector (Y-axis)
-    y_axis = np.cross(z_axis, x_axis)
+    x_axis = np.cross(y_axis, z_axis)
 
     # Construct the otation matrix R
     # The axes form the rows of the rotation matrix
@@ -26,9 +26,9 @@ def lookat(eye: np.ndarray, up: np.ndarray, target: np.ndarray) -> tuple[np.ndar
 
     # Compute Translation Vector t (1x3)
     # t = -R * eye
-    t = -(R @ eye)
+    t = -(R.T @ eye)
 
-    return R, t.reshape(1, 3)
+    return R.T, t.reshape(1, 3)
 
 def perspective_project(pts: np.ndarray, focal: float, R: np.ndarray, t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     # Project the specified 3d points pts on the image plane, according to a pinhole perspective projection model.
