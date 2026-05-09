@@ -39,7 +39,7 @@ class Trafo:
         rotation_matrix = (c * np.eye(3) +
                             s * K +
                             (1 - c) * np.outer(u, u))
-        self.rot_mat = rotation_matrix @ self.rot_mat # matrix multiplication
+        self.rot_mat = rotation_matrix # matrix multiplication
 
     def xform_pnts(self, pts: np.ndarray) -> np.ndarray:
         """

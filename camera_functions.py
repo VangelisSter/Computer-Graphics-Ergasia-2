@@ -12,23 +12,27 @@ def lookat(eye: np.ndarray, up: np.ndarray, target: np.ndarray) -> tuple[np.ndar
     z_axis = target - eye
     z_axis /= np.linalg.norm(z_axis)
 
-    # Compute the Right vector (X-axis)
+    # Compute the Right vector (Y-axis)
     # Cross product of up and z_axis
     y_axis = up - np.dot(up, z_axis) * z_axis
     y_axis /= np.linalg.norm(y_axis)
 
-    # Compute the true Up vector (Y-axis)
+    # Compute the true Up vector (X-axis)
     x_axis = np.cross(y_axis, z_axis)
+
+    x_axis = x_axis.reshape(3,1) # Reshape to (3,1) for stacking
+    y_axis = y_axis.reshape(3,1)
+    z_axis = z_axis.reshape(3,1)
 
     # Construct the otation matrix R
     # The axes form the rows of the rotation matrix
-    R = np.vstack([x_axis, y_axis, z_axis])
+    R = np.hstack([x_axis, y_axis, z_axis])
 
-    # Compute Translation Vector t (1x3)
+    # Compute Translation Vector t (3x1)
     # t = -R * eye
     t = -(R.T @ eye)
 
-    return R.T, t.reshape(1, 3)
+    return R.T, t
 
 def perspective_project(pts: np.ndarray, focal: float, R: np.ndarray, t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     # Project the specified 3d points pts on the image plane, according to a pinhole perspective projection model.
@@ -82,14 +86,13 @@ def rasterize(pts_2d: np.ndarray, plane_w: int, plane_h: int, res_w: int, res_h:
 
 def render_object(v_pos, v_clr, t_pos_idx, plane_h, plane_w,
                    res_h, res_w, focal, eye, up, target,
-                   uvs, textImg, shading) -> np.ndarray:
-    # render the specified object from the specified camera.
+                   uvs, textImg, shading, frame_index, demo_num) -> np.ndarray:
+    # Render the specified object from the specified camera.
 
     # Coordinate Frame Transformation (View Matrix)
     R, t = lookat(eye, up, target)
 
     # Perspective Projection
-    # perspective_project expects (3, N)
     # Returns 2D plane coordinates and the depth (z) of each vertex
     pts_2d, depths = perspective_project(v_pos, focal, R, t)
 
@@ -116,18 +119,8 @@ def render_object(v_pos, v_clr, t_pos_idx, plane_h, plane_w,
         uvs=uvs,
         depth=depth_values,
         shading=shading,
-        textImg=textImg
+        textImg=textImg,
+        frame_index=frame_index,
+        demo_num=demo_num
     )
     return img
-
-def bake_texture_to_vertices(v_uvs, textImg):
-    h, w, _ = textImg.shape
-    # Map UVs (0-1) to pixel indices
-    u = (v_uvs[:, 0] * (w - 1)).astype(int)
-    v = (v_uvs[:, 1] * (h - 1)).astype(int)
-    
-    # Invert V if the image is loaded top-down
-    v = (h - 1) - v 
-    
-    # Sample the colors from the image
-    return textImg[v, u] # Returns (N, 3) vertex colors
